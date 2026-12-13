@@ -15,9 +15,6 @@ local ge4=nil
 
 --local function(s)
 --ge4 : Local cost
-local actg=function(e,te,tp)
-	return te:GetLabelObject()==e
-end
 local acop_create=function(ge,te,tep,...)
 	local eff_t={...}
 	--Check local cost
@@ -39,6 +36,16 @@ local acop_create=function(ge,te,tep,...)
 		local op=re and re:GetValue()
 		if op and type(op)=="function" then op(re,te,tep) end
 	end
+end
+local actg=function(e,te,tp)
+	local eff_t={te:GetHandler():IsHasEffect(EFFECT_ACT_IN_RANGE)}
+	if te:GetLabelObject()==e and #eff_t>0 then
+		--Create local cost operation
+		e:SetOperation(acop_create(e,te,tp,table.unpack(eff_t)))
+		return true
+	end
+	e:SetOperation(aux.NULL)
+	return false
 end
 --ge1 : Cannot cost itself
 local vctg=function(e,tc)
@@ -79,14 +86,6 @@ local cpcon=function(e,tp,eg,ep,ev,re,r,rp)
 		result=result and con(e,tp,eg,ep,ev,re,r,rp)
 		te:SetLabelObject(e:GetLabelObject())
 		e:SetLabelObject(lo)
-	end
-	--Create local cost operation
-	if result then
-		e:SetLabelObject(ge4)
-		ge4:SetOperation(acop_create(e,te,tp,table.unpack(eff_t)))
-	else
-		e:SetLabelObject(nil)
-		ge4:SetOperation(nil)
 	end
 	return result
 end
@@ -166,6 +165,7 @@ function newEffect.ActInRange.EnableCheck()
 	ge2:SetCost(cpcost)
 	ge2:SetTarget(cptg)
 	ge2:SetOperation(cpop)
+	ge2:SetLabelObject(ge4)
 	--Grant effect
 	ge3:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_GRANT)
 	ge3:SetTargetRange(LOCATION_ALL,LOCATION_ALL)
@@ -179,6 +179,7 @@ function newEffect.ActInRange.EnableCheck()
 	ge4:SetTargetRange(1,1)
 	ge4:SetTarget(actg)
 	ge4:SetLabelObject(nil)
+	ge4:SetValue(aux.NULL)
 	Duel.RegisterEffect(ge4,0)
 end
 function newEffect.ActInRange.LimitCon()
