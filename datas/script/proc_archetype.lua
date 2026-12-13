@@ -121,28 +121,8 @@ end
 local getArchetypesFromCode = function(code) --for faster search
 	return codetable[code]
 end
---Replace functions
+--Replace/override functions
 --setcodes 카드군에 속하는 카드는 archetype 카드군에도 속한다.
---[[
-[01] int, int,...  | Duel.GetCardSetcodeFromCode(int code)
-----
-[01] int ... | Card.GetOriginalSetCard(Card c)
-[02] int ... | Card.GetPreviousSetCard(Card c)
-[03] int ... | Card.GetSetCard(Card c[, Card|nil scard, int sumtype=0, int playerid=PLAYER_NONE])
-[04]    bool | Card.IsOriginalSetCard(Card c, int setname)
-[05]    bool | Card.IsPreviousSetCard(Card c, int setname)
-[06]    bool | Card.IsSetCard(Card c, int|table setname[, Card scard|nil, int sumtype = 0, int playerid = PLAYER_NONE])
-----
-[01] int[, int] | Card.GetCode(Card c)
-[02]        int | Card.GetOriginalCode(Card c)
-[03]   int, int | Card.GetOriginalCodeRule(Card c)
-[04]   int, int | Card.GetPreviousCodeOnField(Card c)
-[05]       bool | Card.IsCode(Card c, int ...)
-[06]       bool | Card.IsOriginalCode(Card c, int cd)
-[07]       bool | Card.IsOriginalCodeRule(Card c, int cd)
-[08]       bool | Card.IsPreviousCodeOnField(Card c, int ...)
-[09]       bool | Card.IsSummonCode(Card c, Card sc|nil, int sumtype, int playerid, int ...)
---]]
 local du={}
 du.gcsfc=Duel.GetCardSetcodeFromCode
 local ca={}
@@ -192,7 +172,7 @@ Card.GetPreviousSetCard=function(c)
 	return table.unpack(t2)
 end
 Card.GetSetCard=function(c,scard,sumtype,playerid)
-	local t1={ca.gsc(c,scard,sumtype,playerid)}
+	local t1={ca.gsc(c,scard,sumtype or 0,playerid or PLAYER_NONE)}
 	local t2={}
 	--(codes 카드에 대해서는, 함수 미비 문제로 여기에서는 처리할 수 없다.)
 	if #t1>0 then
@@ -233,7 +213,7 @@ Card.IsSetCard=function(c,setname,scard,sumtype,playerid)
 			t2 = setcodes_merge(t2, getSetcodesFromArchetype(sc))
 		end
 	end
-	return ca.isc(c,t2,scard,sumtype,playerid)
+	return ca.isc(c,t2,scard,sumtype or 0,playerid or PLAYER_NONE)
 end
 --A function like those in c420.lua, localized
 --codes 카드는 archetype 카드군에 속한다.
